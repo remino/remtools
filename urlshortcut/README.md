@@ -3,7 +3,7 @@
 Read and write Internet Shortcut (`.url`) files.
 
 - <https://remino.net/urlshortcut/>
-- [Source code](https://github.com/remino/remutils/tree/main/urlshortcut)
+- [Source code](https://github.com/remino/remtools/tree/main/urlshortcut)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -25,8 +25,8 @@ brew install remino/remino/urlshortcut
 Or run the script directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/urlshortcut
+git clone git@github.com:remino/remtools.git
+cd remtools/urlshortcut
 ./urlshortcut -h
 ```
 

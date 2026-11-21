@@ -3,7 +3,7 @@
 Make new executable shell script file from template.
 
 - <https://remino.net/mkx/>
-- [Source code](https://github.com/remino/remutils/tree/main/mkx)
+- [Source code](https://github.com/remino/remtools/tree/main/mkx)
 
 2022 Rémino Rem <https://remino.net/>
 
@@ -32,14 +32,14 @@ mkx
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/mkx
+git clone git@github.com:remino/remtools.git
+cd remtools/mkx
 ./mkx
 ```
 

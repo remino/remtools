@@ -13,7 +13,7 @@ import { normalizeProject } from './text.js'
 /**
  * Print the command help screen.
  *
- * The output intentionally follows the shared remutils CLI style used across
+ * The output intentionally follows the shared RemTools CLI style used across
  * the repository.
  */
 export const usage = () => {

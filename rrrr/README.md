@@ -6,7 +6,7 @@ Create snapshot-style rsync backups over SSH.
 ⚠️ **Experimental**: Use at your own risk.
 
 - <https://remino.net/rrrr/>
-- [Source code](https://github.com/remino/remutils/tree/main/rrrr)
+- [Source code](https://github.com/remino/remtools/tree/main/rrrr)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -36,8 +36,8 @@ brew install remino/remino/rrrr
 Or run the script directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/rrrr
+git clone git@github.com:remino/remtools.git
+cd remtools/rrrr
 ./rrrr -h
 ```
 

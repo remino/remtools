@@ -21,7 +21,7 @@ timinal = "timinal:main"
 
 [project.urls]
 Homepage = "https://remino.net/timinal/"
-Repository = "https://github.com/remino/remutils/tree/main/timinal"
+Repository = "https://github.com/remino/remtools/tree/main/timinal"
 
 [tool.setuptools]
 py-modules = ["timinal"]

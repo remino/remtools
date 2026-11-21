@@ -3,7 +3,7 @@
 Image modification helpers.
 
 - <https://remino.net/imgmod/>
-- [Source code](https://github.com/remino/remutils/tree/main/imgmod)
+- [Source code](https://github.com/remino/remtools/tree/main/imgmod)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -45,14 +45,14 @@ imgmod
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/imgmod
+git clone git@github.com:remino/remtools.git
+cd remtools/imgmod
 ./imgmod
 ```
 

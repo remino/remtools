@@ -3,7 +3,7 @@
 Render the current time with any installed FIGlet font.
 
 - <https://remino.net/timinal/>
-- [Source code](https://github.com/remino/remutils/tree/main/timinal)
+- [Source code](https://github.com/remino/remtools/tree/main/timinal)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -25,16 +25,16 @@ brew install remino/remino/timinal
 For a Python user installation, use [pipx](https://pipx.pypa.io/) from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/timinal
+git clone git@github.com:remino/remtools.git
+cd remtools/timinal
 pipx install .
 ```
 
 Or run it directly from the clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-remutils/timinal/timinal --font standard
+git clone git@github.com:remino/remtools.git
+remtools/timinal/timinal --font standard
 ```
 
 `timinal` requires Python 3 and [FIGlet](http://www.figlet.org/).

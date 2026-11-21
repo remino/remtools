@@ -3,7 +3,7 @@
 Convert file to base64 data URL.
 
 - <https://remino.net/file2dataurl/>
-- [Source code](https://github.com/remino/remutils/tree/main/file2dataurl)
+- [Source code](https://github.com/remino/remtools/tree/main/file2dataurl)
 
 2022-2026 Rémino Rem <https://remino.net/>
 
@@ -31,14 +31,14 @@ brew install remino/remino/file2dataurl
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/file2dataurl
+git clone git@github.com:remino/remtools.git
+cd remtools/file2dataurl
 ./file2dataurl
 ```
 

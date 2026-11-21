@@ -42,14 +42,14 @@
 		"url": "https://remino.net/"
 	},
 	"license": "ISC",
-	"homepage": "https://remino.net/remutils/comprose",
+	"homepage": "https://remino.net/comprose/",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/remino/remutils.git",
+		"url": "git+https://github.com/remino/remtools.git",
 		"directory": "comprose"
 	},
 	"bugs": {
-		"url": "https://github.com/remino/remutils/issues"
+		"url": "https://github.com/remino/remtools/issues"
 	},
 	"engines": {
 		"node": ">=20"

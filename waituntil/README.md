@@ -3,7 +3,7 @@
 Wait until a specified time and optionally execute a command.
 
 - <https://remino.net/waituntil/>
-- [Source code](https://github.com/remino/remutils/tree/main/waituntil)
+- [Source code](https://github.com/remino/remtools/tree/main/waituntil)
 
 2022 Rémino Rem <https://remino.net/>
 
@@ -31,14 +31,14 @@ brew install remino/remino/waituntil
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/waituntil
+git clone git@github.com:remino/remtools.git
+cd remtools/waituntil
 ./waituntil
 ```
 

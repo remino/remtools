@@ -1,10 +1,10 @@
 # vim: set ft=ruby :
 class {{formula_class}} < Formula
   desc "Compatibility wrapper for imgmod watermark"
-  url "https://github.com/remino/remutils/releases/download/{{tag}}/{{tag}}.tar.gz"
+  url "https://github.com/remino/remtools/releases/download/{{tag}}/{{tag}}.tar.gz"
   sha256 "{{sha256}}"
   license "ISC"
-  homepage "https://github.com/remino/remutils"
+  homepage "https://github.com/remino/remtools"
 
   deprecate! date: "2026-08-01", because: "has been merged into imgmod", replacement_formula: "imgmod"
 

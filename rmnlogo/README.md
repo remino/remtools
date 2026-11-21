@@ -3,7 +3,7 @@
 Display the RÉMINO logo in ASCII art and ANSI colours.
 
 - <https://remino.net/rmnlogo/>
-- [Source code](https://github.com/remino/remutils/tree/main/rmnlogo)
+- [Source code](https://github.com/remino/remtools/tree/main/rmnlogo)
 
 2022-2026 Rémino Rem <https://remino.net/>
 
@@ -38,8 +38,8 @@ the latest release and download the source archive.
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/rmnlogo
+git clone git@github.com:remino/remtools.git
+cd remtools/rmnlogo
 ./rmnlogo
 ```
 

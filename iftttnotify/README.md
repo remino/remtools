@@ -3,7 +3,7 @@
 Send notifications to IFTTT Webhooks from the command line.
 
 - <https://remino.net/iftttnotify/>
-- [Source code](https://github.com/remino/remutils/tree/main/iftttnotify)
+- [Source code](https://github.com/remino/remtools/tree/main/iftttnotify)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -26,8 +26,8 @@ brew install remino/remino/iftttnotify
 Or run it directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/iftttnotify
+git clone git@github.com:remino/remtools.git
+cd remtools/iftttnotify
 ./iftttnotify -h
 ```
 

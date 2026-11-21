@@ -1,4 +1,4 @@
-# remutils
+# RemTools
 
 Collection of utility scripts.
 
@@ -29,7 +29,7 @@ and Rust utilities use their documented npm, pipx, and Cargo installation flows
 instead:
 
 ```sh
-cd remutils/mkx
+cd remtools/mkx
 make install PREFIX="$HOME/.local"
 make uninstall PREFIX="$HOME/.local"
 ```

@@ -103,11 +103,11 @@ export async function getRepositoryReadmeSections() {
 		.use(remarkToc)
 		.use(remarkStringify)
 		.process(
-			`${beforeTools}## Table of Contents\n\n## Tools\n\n<!-- remutils-tools -->\n\n${afterTools}`
+			`${beforeTools}## Table of Contents\n\n## Tools\n\n<!-- remtools-tools -->\n\n${afterTools}`
 		)
 	const [beforeToolList = '', afterToolList = ''] = String(
 		homepageMarkdown
-	).split('<!-- remutils-tools -->', 2)
+	).split('<!-- remtools-tools -->', 2)
 
 	return {
 		afterTools: renderMarkdown(afterToolList),

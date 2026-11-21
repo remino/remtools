@@ -51,7 +51,7 @@ const runComproseExpectFailure = (cwd, args) => {
 }
 
 describe('comprose help', () => {
-	it('shows usage in the remutils style', async () => {
+	it('shows usage in the RemTools style', async () => {
 		const projectDir = await createProject()
 		const output = runComprose(projectDir, ['help'])
 

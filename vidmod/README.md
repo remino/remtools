@@ -3,7 +3,7 @@
 Video modification helpers.
 
 - <https://remino.net/vidmod/>
-- [Source code](https://github.com/remino/remutils/tree/main/vidmod)
+- [Source code](https://github.com/remino/remtools/tree/main/vidmod)
 
 2026 Rémino Rem <https://remino.net/>
 

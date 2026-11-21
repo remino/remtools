@@ -4,7 +4,7 @@ Copy and paste through a terminal emulator that supports the OSC 52 clipboard
 sequence.
 
 - <https://remino.net/osc52/>
-- [Source code](https://github.com/remino/remutils/tree/main/osc52)
+- [Source code](https://github.com/remino/remtools/tree/main/osc52)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -26,8 +26,8 @@ brew install remino/remino/osc52
 Or run the scripts directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/osc52
+git clone git@github.com:remino/remtools.git
+cd remtools/osc52
 ```
 
 ## Usage

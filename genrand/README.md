@@ -3,7 +3,7 @@
 Generate cryptographically random strings.
 
 - <https://remino.net/genrand/>
-- [Source code](https://github.com/remino/remutils/tree/main/genrand)
+- [Source code](https://github.com/remino/remtools/tree/main/genrand)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -25,8 +25,8 @@ brew install remino/remino/genrand
 Or run the script directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/genrand
+git clone git@github.com:remino/remtools.git
+cd remtools/genrand
 ./genrand
 ```
 

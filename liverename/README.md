@@ -3,7 +3,7 @@
 Rename new files with a timestamp.
 
 - <https://remino.net/liverename/>
-- [Source code](https://github.com/remino/remutils/tree/main/liverename)
+- [Source code](https://github.com/remino/remtools/tree/main/liverename)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -32,14 +32,14 @@ brew install remino/remino/liverename
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/liverename
+git clone git@github.com:remino/remtools.git
+cd remtools/liverename
 ./liverename
 ```
 

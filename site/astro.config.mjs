@@ -27,7 +27,7 @@ export default defineConfig({
 		podFiles({ variables: { tools } }),
 	],
 	build: {
-		assets: 'remutils',
+		assets: 'remtools',
 	},
 	vite: {
 		build: {

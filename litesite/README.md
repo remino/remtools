@@ -3,7 +3,7 @@
 Create and publish tiny static sites.
 
 - <https://remino.net/litesite/>
-- [Source code](https://github.com/remino/remutils/tree/main/litesite)
+- [Source code](https://github.com/remino/remtools/tree/main/litesite)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -41,8 +41,8 @@ litesite
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/litesite
+git clone git@github.com:remino/remtools.git
+cd remtools/litesite
 ./litesite
 ```
 
@@ -165,7 +165,7 @@ That's it.
 bats tests
 ```
 
-The package follows the same top-level convention as the other `remutils` tools,
+The package follows the same top-level convention as the other RemTools tools,
 with a Rust implementation behind the executable shim:
 
 - `litesite`: executable shim

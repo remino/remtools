@@ -1,4 +1,4 @@
-# Shared installation rules for remutils command-line tools.
+# Shared installation rules for RemTools command-line tools.
 #
 # Each tool's Makefile sets TOOL and the file lists it needs, then includes this
 # file. Override PREFIX, DESTDIR, or the directory variables for packaging.

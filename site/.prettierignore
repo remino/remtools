@@ -1,2 +1,3 @@
 .astro/
 deploy/public/
+deploy/.astro-pod-files-manifest.json

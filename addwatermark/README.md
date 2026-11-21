@@ -3,7 +3,7 @@
 Compatibility command for adding an image watermark.
 
 - <https://remino.net/addwatermark/>
-- [Source code](https://github.com/remino/remutils/tree/main/addwatermark)
+- [Source code](https://github.com/remino/remtools/tree/main/addwatermark)
 
 2026 Rémino Rem <https://remino.net/>
 

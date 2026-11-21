@@ -3,7 +3,7 @@
 Create and manage dated project directories from optional templates.
 
 - <https://remino.net/prj/>
-- [Source code](https://github.com/remino/remutils/tree/main/prj)
+- [Source code](https://github.com/remino/remtools/tree/main/prj)
 
 2026 Rémino Rem <https://remino.net/>
 

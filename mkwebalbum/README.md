@@ -3,7 +3,7 @@
 Generate a responsive HTML photo album from a directory.
 
 - <https://remino.net/mkwebalbum/>
-- [Source code](https://github.com/remino/remutils/tree/main/mkwebalbum)
+- [Source code](https://github.com/remino/remtools/tree/main/mkwebalbum)
 
 2022-2026 Rémino Rem <https://remino.net/>
 
@@ -31,14 +31,14 @@ mkwebalbum -h
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/mkwebalbum
+git clone git@github.com:remino/remtools.git
+cd remtools/mkwebalbum
 ./mkwebalbum -h
 ```
 

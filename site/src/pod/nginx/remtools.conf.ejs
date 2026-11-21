@@ -1,0 +1,29 @@
+location = /remutils {
+	return 301 /remtools/$is_args$args;
+}
+
+location = /remutils/ {
+	return 301 /remtools/$is_args$args;
+}
+
+location = /remutils/licence {
+	return 301 /remtools/licence/$is_args$args;
+}
+
+location /remutils/licence/ {
+	rewrite ^/remutils/licence/(.*) /remtools/licence/$1 permanent;
+}
+
+<% for (const tool of tools) { -%>
+location = /remutils/<%= tool.name %> {
+	return 301 /<%= tool.name %>/$is_args$args;
+}
+
+location /remutils/<%= tool.name %>/ {
+	rewrite ^/remutils/<%= tool.regex %>/(.*) /<%= tool.name %>/$1 permanent;
+}
+
+<% } -%>
+location /remutils/ {
+	rewrite ^/remutils/(.*) /remtools/$1 permanent;
+}

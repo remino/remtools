@@ -3,7 +3,7 @@
 Convert video files into animated GIFs.
 
 - <https://remino.net/vid2gif/>
-- [Source code](https://github.com/remino/remutils/tree/main/vid2gif)
+- [Source code](https://github.com/remino/remtools/tree/main/vid2gif)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -34,14 +34,14 @@ scripts continue to work.
 ### Download
 
 Go to the
-[GitHub download page](https://github.com/remino/remutils/releases/latest) for
+[GitHub download page](https://github.com/remino/remtools/releases/latest) for
 the latest release, and download the source code from there.
 
 ### Git clone
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/vid2gif
+git clone git@github.com:remino/remtools.git
+cd remtools/vid2gif
 ./vid2gif input.mp4
 ```
 

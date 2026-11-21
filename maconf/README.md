@@ -3,7 +3,7 @@
 Get and set common macOS preferences from the command line.
 
 - <https://remino.net/maconf/>
-- [Source code](https://github.com/remino/remutils/tree/main/maconf)
+- [Source code](https://github.com/remino/remtools/tree/main/maconf)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -25,8 +25,8 @@ brew install remino/remino/maconf
 Or run it directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/maconf
+git clone git@github.com:remino/remtools.git
+cd remtools/maconf
 ./maconf -h
 ```
 

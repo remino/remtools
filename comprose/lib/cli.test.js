@@ -42,7 +42,7 @@ describe('cli', () => {
 		assert.equal(parsed.sourceDir, 'source-entry')
 	})
 
-	it('prints the remutils usage screen', async () => {
+	it('prints the RemTools usage screen', async () => {
 		const { logs } = await captureConsole(async () => {
 			usage()
 		})

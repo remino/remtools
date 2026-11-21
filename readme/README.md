@@ -3,7 +3,7 @@
 Open the nearest README file.
 
 - <https://remino.net/readme/>
-- [Source code](https://github.com/remino/remutils/tree/main/readme)
+- [Source code](https://github.com/remino/remtools/tree/main/readme)
 
 2026 Rémino Rem <https://remino.net/>
 
@@ -25,8 +25,8 @@ brew install remino/remino/readme
 Or run the script directly from a clone:
 
 ```sh
-git clone git@github.com:remino/remutils.git
-cd remutils/readme
+git clone git@github.com:remino/remtools.git
+cd remtools/readme
 ./readme
 ```
 

@@ -6,7 +6,7 @@ Create and import prose content entries.
 built-in or custom Mustache templates to support different site layouts.
 
 - <https://remino.net/comprose/>
-- [Source code](https://github.com/remino/remutils/tree/main/comprose)
+- [Source code](https://github.com/remino/remtools/tree/main/comprose)
 
 2026 Rémino Rem <https://remino.net/>
 
