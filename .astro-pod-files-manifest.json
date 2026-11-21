@@ -1,4 +1,4 @@
 [
 	"accessnotifyd/urls",
-	"nginx/remutils.conf"
+	"nginx/remtools.conf"
 ]
