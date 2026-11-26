@@ -1,3 +1,4 @@
+use crate::config::load_site_env;
 use crate::minify::expand_html_includes;
 use anyhow::{anyhow, Context, Result};
 use axum::body::Body;
@@ -84,27 +85,39 @@ enum LogLevel {
     Error,
 }
 
-pub async fn serve_site(root: &Path) -> Result<()> {
+pub async fn serve_site(root: &Path, port_override: Option<u16>) -> Result<()> {
     init_logger();
 
     let public = root.join("src/public");
     let public_display = format_root_display(root, &public);
     let serve_root = public.canonicalize().unwrap_or_else(|_| public.clone());
     let watch_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    let port = env::var("PORT").unwrap_or_else(|_| "8080".to_string());
-    let addr = format!("0.0.0.0:{port}");
+    let site_env = load_site_env(root)?;
+    let port = match port_override {
+        Some(port) => port,
+        None => env::var("PORT")
+            .ok()
+            .or_else(|| site_env.get("PORT").cloned())
+            .unwrap_or_else(|| "8080".to_string())
+            .parse::<u16>()
+            .context("litesite: PORT must be a valid port number")?,
+    };
+    let (listener, bound_port) = if env::var("LITESITE_SERVE_ONCE").is_ok() {
+        (None, port)
+    } else {
+        let (listener, bound_port) = bind_available_port(port).await?;
+        (Some(listener), bound_port)
+    };
 
     if env::var("LITESITE_SERVE_ONCE").is_ok() {
-        log_startup!("Serving on http://127.0.0.1:{port}");
+        log_startup!("Serving on http://127.0.0.1:{bound_port}");
         log_startup!("Root: {public_display}");
-        log_startup!("Listening on http://{addr}");
+        log_startup!("Listening on http://0.0.0.0:{bound_port}");
         log_startup!("Press Ctrl-C to stop.");
         return Ok(());
     }
 
-    let listener = TcpListener::bind(&addr)
-        .await
-        .map_err(|error| anyhow!("litesite: failed to bind {addr}: {error}"))?;
+    let listener = listener.expect("listener is bound unless serving once");
     let local_addr = listener
         .local_addr()
         .context("litesite: failed to read bound address")?;
@@ -143,6 +156,20 @@ pub async fn serve_site(root: &Path) -> Result<()> {
     watcher.abort();
 
     result.map_err(|error| anyhow!("litesite: preview server failed: {error}"))
+}
+
+async fn bind_available_port(start: u16) -> Result<(TcpListener, u16)> {
+    for port in start..=u16::MAX {
+        match TcpListener::bind(("0.0.0.0", port)).await {
+            Ok(listener) => {
+                let actual_port = listener.local_addr()?.port();
+                return Ok((listener, actual_port));
+            }
+            Err(error) if error.kind() == IoErrorKind::AddrInUse => continue,
+            Err(error) => return Err(anyhow!("litesite: failed to bind port {port}: {error}")),
+        }
+    }
+    Err(anyhow!("litesite: no available port at or above {start}"))
 }
 
 async fn sse_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {

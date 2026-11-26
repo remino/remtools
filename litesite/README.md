@@ -66,6 +66,10 @@ The command expects a site root with:
 - `justfile`
 - `.editorconfig`
 
+`litesite serve` reads its default port from `PORT` in the shell or site `.env`
+(default `8080`). Use `litesite serve --port 3000` (or `-p 3000`) to override
+it. If that port is busy, litesite tries the next available port.
+
 The site `.env` can disable build-time extras:
 
 - `LITESITE_BUILD_BROTLI=0` skips Brotli output

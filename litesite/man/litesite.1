@@ -36,6 +36,9 @@ prefixes and SSE live reload. SSI includes are rendered for HTML requests. CSS
 changes hot-swap stylesheets in place, other changes under the site root
 (including \fBpriv/\fR) reload the page, and browser tabs reconnect across
 server restarts.
+The default port is \fBPORT\fR from the shell or site \fB.env\fR, or 8080.
+Pass \fB--port\fR (or \fB-p\fR) followed by a port number to override it.
+If the selected port is busy, litesite tries the next available port.
 .TP
 .B deploy
 Build the site and deploy \fBdist/\fR. Pass \fB-n\fR to preview a dry-run

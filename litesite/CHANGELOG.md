@@ -2,6 +2,7 @@
 
 <!-- mtoc-start -->
 
+- [Unreleased](#unreleased)
 - [v2.5.0](#v250)
 - [v2.3.1](#v231)
 - [v2.2.0](#v220)
@@ -11,6 +12,11 @@
 - [v1.0.0](#v100)
 
 <!-- mtoc-end -->
+
+## Unreleased
+
+- Allow `litesite serve` to select a port with `--port`/`-p`, read `PORT` from
+  the shell or site `.env`, and try the next available port if busy.
 
 ## v2.5.0
 

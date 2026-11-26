@@ -67,7 +67,8 @@ pub async fn run() -> Result<()> {
         }
         "serve" => {
             ensure_site_root(&site_root)?;
-            serve_site(&site_root).await?;
+            let port = parse_serve_port(&args)?;
+            serve_site(&site_root, port).await?;
         }
         "deploy" => {
             ensure_site_root(&site_root)?;
@@ -122,6 +123,28 @@ pub async fn run() -> Result<()> {
     }
 
     Ok(())
+}
+
+fn parse_serve_port(args: &[String]) -> Result<Option<u16>> {
+    let mut port = None;
+    let mut index = 0;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-p" || arg == "--port" {
+            let value = args
+                .get(index + 1)
+                .ok_or_else(|| anyhow::anyhow!("litesite: missing argument for {arg}"))?;
+            port = Some(
+                value
+                    .parse::<u16>()
+                    .map_err(|_| anyhow::anyhow!("litesite: invalid port: {value}"))?,
+            );
+            index += 2;
+        } else {
+            bail!("litesite: unknown serve option: {arg}");
+        }
+    }
+    Ok(port)
 }
 
 struct NewArgs {
@@ -246,7 +269,7 @@ COMMANDS:
 
 \tbuild                 Build dist/ from src/
 \tclean                 Remove dist/
-\tserve                 Run a local preview server
+\tserve [-p|--port N]   Run a local preview server (default: $PORT or 8080)
 \tdeploy                Build and deploy dist/; use -n for a dry-run
 \tcompress              Regenerate Brotli, gzip, and zstd files
 \tmedia                 Regenerate AVIF JPG and WebP derivatives
