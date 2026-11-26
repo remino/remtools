@@ -50,7 +50,7 @@ fn minify_site(src: &Path, dist: &Path, values: &HashMap<String, String>) -> Res
         let target = dist.join(rel);
 
         if do_minify {
-            if has_ext(rel, &["html"]) {
+            if has_ext(rel, &["html", "htm"]) {
                 let html = if env_enabled_includes(values) {
                     expand_html_includes(file, &mut Vec::new())?
                 } else {
@@ -64,7 +64,7 @@ fn minify_site(src: &Path, dist: &Path, values: &HashMap<String, String>) -> Res
             } else {
                 copy_file(file, &target)?;
             }
-        } else if has_ext(rel, &["html"]) && env_enabled_includes(values) {
+        } else if has_ext(rel, &["html", "htm"]) && env_enabled_includes(values) {
             write_file(&target, &expand_html_includes(file, &mut Vec::new())?)?;
         } else {
             copy_file(file, &target)?;

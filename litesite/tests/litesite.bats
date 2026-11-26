@@ -445,6 +445,20 @@ EOF
 	[[ "$(cat "$SITE_ROOT/dist/public/main.js")" != *"remove block"* ]]
 }
 
+@test "build minifies htm files" {
+	create_site
+	make_external_stubs
+	make_minify_fixture
+	mv "$SITE_ROOT/src/public/index.html" "$SITE_ROOT/src/public/index.htm"
+
+	run "$SCRIPT" -C "$SITE_ROOT" build
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$SITE_ROOT/dist/public/index.htm")" == *"<!--! keep html -->"* ]]
+	[[ "$(cat "$SITE_ROOT/dist/public/index.htm")" != *"remove html"* ]]
+	[[ "$(cat "$SITE_ROOT/dist/public/index.htm")" != *$'\n'* ]]
+}
+
 @test "deploy passes wet run flag to rsdeploy" {
 	create_site
 	make_external_stubs

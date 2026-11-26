@@ -11,6 +11,7 @@ use walkdir::WalkDir;
 
 const COMPRESSIBLE_EXTENSIONS: &[&str] = &[
     "html",
+    "htm",
     "css",
     "js",
     "mjs",
@@ -97,6 +98,7 @@ mod tests {
     #[test]
     fn detects_compressible_extensions() {
         assert!(has_ext(Path::new("index.html"), COMPRESSIBLE_EXTENSIONS));
+        assert!(has_ext(Path::new("index.htm"), COMPRESSIBLE_EXTENSIONS));
         assert!(!has_ext(Path::new("image.avif"), COMPRESSIBLE_EXTENSIONS));
     }
 }

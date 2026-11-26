@@ -267,6 +267,9 @@ async fn serve_request(
             );
         }
         path.push("index.html");
+        if !path.is_file() {
+            path.set_file_name("index.htm");
+        }
         access_target = path.strip_prefix(root).ok().map(display_relative_path);
     }
 
@@ -946,7 +949,7 @@ mod tests {
         std::fs::create_dir_all(&public).unwrap();
         std::fs::create_dir_all(&priv_dir).unwrap();
         std::fs::write(
-            public.join("index.html"),
+            public.join("index.htm"),
             "<html><body><!--#include file=\"../../priv/content.md\" --></body></html>",
         )
         .unwrap();

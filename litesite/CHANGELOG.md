@@ -17,6 +17,8 @@
 
 - Allow `litesite serve` to select a port with `--port`/`-p`, read `PORT` from
   the shell or site `.env`, and try the next available port if busy.
+- Process `.htm` files like `.html` files during builds and serve them as
+  directory indexes when no `index.html` exists.
 
 ## v2.5.0
 

@@ -80,7 +80,8 @@ The site `.env` can disable build-time extras:
 - `LITESITE_BUILD_AVIF_JPEG=0` skips JPG derivative generation
 - `LITESITE_BUILD_AVIF_WEBP=0` skips WebP derivative generation
 
-HTML files can include other files with SSI-style directives:
+`.html` and `.htm` files are both minified during builds and can include other
+files with SSI-style directives:
 
 ```html
 <!--#include file="relative/path/to/file" -->
