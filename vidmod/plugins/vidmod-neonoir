@@ -2,7 +2,7 @@
 # vidmod neonoir
 # Apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
 
-VERSION='1.1.0'
+VERSION='1.2.0'
 
 [ -n "${VIDMOD_LIB:-}" ] || VIDMOD_LIB="$(dirname "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)")/lib/vidmod.sh"
 
@@ -50,16 +50,19 @@ neonoir_start() {
 
 	# Grade first, keeping saturation up so colours stay loud, then split
 	# the stream and screen-blend a blurred, saturated copy back over
-	# itself for a strong neon bloom. A touch of overall softness, a
-	# slight RGB shift, burned edges, and luma-heavy film grain finish
-	# the 80s-ad look without muting anything.
+	# itself for a strong neon bloom. A tmix pass adds frame burn-in:
+	# each frame lingers and fades into the next, like phosphor
+	# persistence on an old tube. A touch of overall softness, a slight
+	# RGB shift, burned edges, and luma-heavy film grain finish the
+	# 80s-ad look without muting anything.
 	filter="[0:v]format=yuv420p"
 	filter+=",eq=saturation=1.18:contrast=1.06:brightness=0.01:gamma=0.98"
 	filter+=",colorbalance=rs=-0.08:gs=0.04:bs=0.18:rm=-0.03:gm=0.02:bm=0.08:rh=0.10:gh=0.02:bh=-0.08[graded];"
 	filter+="[graded]split=2[base][glow];"
 	filter+="[glow]gblur=sigma=24,eq=saturation=1.60:brightness=0.07[glowb];"
 	filter+="[base][glowb]blend=all_mode=screen:all_opacity=0.55[bloomed];"
-	filter+="[bloomed]gblur=sigma=0.7,rgbashift=rh=2:bh=-2,vignette=PI/3.5"
+	filter+="[bloomed]tmix=frames=5:weights='1 0.62 0.38 0.23 0.14'[persist];"
+	filter+="[persist]gblur=sigma=0.7,rgbashift=rh=2:bh=-2,vignette=PI/3.5"
 	filter+=",unsharp=5:5:0.35:3:3:0.18,noise=c0s=14:c1s=6:c2s=6:allf=t+u[out]"
 
 	vidmod_ffmpeg "$input" "$output" "$ffmpeg_extra_opts" \
@@ -78,8 +81,8 @@ USAGE: $USAGE_NAME [<options>] [-o <output>] <input>
 Apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
 
 Saturation is kept up so colours stay loud, like an 80s ad shot on good
-stock rather than a worn-out tape: strong glow, burned edges, a touch
-of softness, and film grain. Audio is copied without
+stock rather than a worn-out tape: strong glow, burned-in edges, a touch
+of softness, frame burn-in, and film grain. Audio is copied without
 re-encoding.
 
 OPTIONS:
