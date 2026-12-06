@@ -2,7 +2,7 @@
 # vidmod neonoir
 # Apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
 
-VERSION='1.2.0'
+VERSION='1.3.0'
 
 [ -n "${VIDMOD_LIB:-}" ] || VIDMOD_LIB="$(dirname "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)")/lib/vidmod.sh"
 
@@ -15,16 +15,35 @@ neonoir_start() {
 	local output=
 	local opt
 	local filter
+	local stage
+
+	# Tweakable treatment parameters. The defaults are the grade used on
+	# the Tokyo Art Tank display video (edit 2), which is the reference
+	# render for this plugin.
+	local glow=0.55        # -g: bloom blend opacity
+	local burn=5           # -b: frame burn-in, tmix frames (1 disables)
+	local grain=14         # -n: film grain, luma strength (0 disables)
+	local saturation=1.18  # -s: saturation
+	local softness=0.7     # -S: overall blur sigma (0 disables)
+	local edges=3.5        # -e: burned edges, vignette divisor (0 disables)
+	local crf=16           # -c: H.264 quality
 
 	OPTIND=1
-	while getopts :f:ho: opt; do
+	while getopts :b:c:e:f:g:hn:o:s:S: opt; do
 		case $opt in
+			b) burn="$OPTARG" ;;
+			c) crf="$OPTARG" ;;
+			e) edges="$OPTARG" ;;
 			f) ffmpeg_extra_opts="$OPTARG" ;;
+			g) glow="$OPTARG" ;;
 			h)
 				neonoir_help
 				return
 				;;
+			n) grain="$OPTARG" ;;
 			o) output="$OPTARG" ;;
+			s) saturation="$OPTARG" ;;
+			S) softness="$OPTARG" ;;
 			:) neonoir_invalid_opt "$OPTARG" ;;
 			*) neonoir_invalid_opt "$OPTARG" ;;
 		esac
@@ -56,19 +75,39 @@ neonoir_start() {
 	# RGB shift, burned edges, and luma-heavy film grain finish the
 	# 80s-ad look without muting anything.
 	filter="[0:v]format=yuv420p"
-	filter+=",eq=saturation=1.18:contrast=1.06:brightness=0.01:gamma=0.98"
+	filter+=",eq=saturation=${saturation}:contrast=1.06:brightness=0.01:gamma=0.98"
 	filter+=",colorbalance=rs=-0.08:gs=0.04:bs=0.18:rm=-0.03:gm=0.02:bm=0.08:rh=0.10:gh=0.02:bh=-0.08[graded];"
 	filter+="[graded]split=2[base][glow];"
 	filter+="[glow]gblur=sigma=24,eq=saturation=1.60:brightness=0.07[glowb];"
-	filter+="[base][glowb]blend=all_mode=screen:all_opacity=0.55[bloomed];"
-	filter+="[bloomed]tmix=frames=5:weights='1 0.62 0.38 0.23 0.14'[persist];"
-	filter+="[persist]gblur=sigma=0.7,rgbashift=rh=2:bh=-2,vignette=PI/3.5"
-	filter+=",unsharp=5:5:0.35:3:3:0.18,noise=c0s=14:c1s=6:c2s=6:allf=t+u[out]"
+	filter+="[base][glowb]blend=all_mode=screen:all_opacity=${glow}[bloomed]"
+	stage='bloomed'
+
+	if [ "$burn" -gt 1 ]; then
+		local weights
+		if [ "$burn" -eq 5 ]; then
+			weights='1 0.62 0.38 0.23 0.14'
+		else
+			weights="$(awk -v n="$burn" 'BEGIN { r = 1; for (i = 0; i < n; i++) { printf "%s%.2f", (i ? " " : ""), r; r *= 0.62 } }')"
+		fi
+		filter+=";[$stage]tmix=frames=${burn}:weights='${weights}'[persist]"
+		stage='persist'
+	fi
+
+	filter+=";[$stage]"
+	[ "$softness" != "0" ] && filter+="gblur=sigma=${softness},"
+	filter+="rgbashift=rh=2:bh=-2"
+	[ "$edges" != "0" ] && filter+=",vignette=PI/${edges}"
+	filter+=",unsharp=5:5:0.35:3:3:0.18"
+	if [ "$grain" -gt 0 ]; then
+		local chroma=$(( grain * 3 / 7 ))
+		filter+=",noise=c0s=${grain}:c1s=${chroma}:c2s=${chroma}:allf=t+u"
+	fi
+	filter+="[out]"
 
 	vidmod_ffmpeg "$input" "$output" "$ffmpeg_extra_opts" \
 		-filter_complex "$filter" \
 		-map "[out]" -map "0:a?" \
-		-c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p \
+		-c:v libx264 -preset medium -crf "$crf" -pix_fmt yuv420p \
 		-c:a copy
 }
 
@@ -84,6 +123,16 @@ Saturation is kept up so colours stay loud, like an 80s ad shot on good
 stock rather than a worn-out tape: strong glow, burned-in edges, a touch
 of softness, frame burn-in, and film grain. Audio is copied without
 re-encoding.
+
+The defaults are the reference grade. Tweak them with:
+
+	-b        Frame burn-in: frames mixed by tmix (default 5, 1 disables).
+	-c        H.264 CRF quality (default 16).
+	-e        Burned edges: vignette divisor, higher is weaker (default 3.5, 0 disables).
+	-g        Glow: bloom blend opacity, 0 to 1 (default 0.55).
+	-n        Film grain: luma strength (default 14, 0 disables).
+	-s        Saturation (default 1.18).
+	-S        Softness: overall blur sigma (default 0.7, 0 disables).
 
 OPTIONS:
 

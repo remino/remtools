@@ -16,6 +16,7 @@
 ## Unreleased
 
 - Add `neonoir` command to apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
+- Add tweak options to `neonoir`: `-b` burn-in frames, `-c` CRF, `-e` burned edges, `-g` glow, `-n` grain, `-s` saturation, `-S` softness.
 - Add `make install` and `make uninstall` targets.
 
 ## v3.2.0
