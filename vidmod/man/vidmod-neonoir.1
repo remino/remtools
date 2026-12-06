@@ -1,0 +1,60 @@
+.TH VIDMOD-NEONOIR 1 "December 6, 2026" "vidmod 3.2.2"
+.SH NAME
+vidmod-neonoir \- Apply a neon-noir grade: glow, grain, teal shadows, warm highlights
+.SH SYNOPSIS
+.B vidmod neonoir
+[\fB-b\fR \fIFRAMES\fR] [\fB-c\fR \fICRF\fR] [\fB-e\fR \fIDIVISOR\fR]
+[\fB-f\fR \fIFFMPEG-OPTIONS\fR] [\fB-g\fR \fIOPACITY\fR] [\fB-n\fR \fISTRENGTH\fR]
+[\fB-o\fR \fIOUTPUT\fR] [\fB-s\fR \fISATURATION\fR] [\fB-S\fR \fISIGMA\fR]
+\fIINPUT\fR
+.SH DESCRIPTION
+.B vidmod neonoir
+uses ffmpeg to apply a neon-noir grade: teal shadows, warm highlights,
+a strong screen-blended bloom for neon glow, slight chromatic fringe,
+frame burn-in (each frame lingers and fades into the next, like phosphor
+persistence), burned edges, a touch of softness, and luma-heavy film grain.
+Saturation is kept up so colours stay loud, like an 80s ad shot on good
+stock rather than a worn-out tape.
+.PP
+Video is re-encoded as H.264 at high quality (CRF 16). Audio is copied
+without re-encoding.
+.SH OPTIONS
+.TP
+.B \-b \fIFRAMES\fR
+Frame burn-in: number of frames mixed by tmix, each lingering into the
+next. Default 5. Use 1 to disable.
+.TP
+.B \-c \fICRF\fR
+H.264 CRF quality. Default 16.
+.TP
+.B \-e \fIDIVISOR\fR
+Burned edges: vignette divisor (PI/DIVISOR). Higher is weaker.
+Default 3.5. Use 0 to disable.
+.TP
+.B \-f \fIFFMPEG-OPTIONS\fR
+Pass extra ffmpeg options.
+.TP
+.B \-g \fIOPACITY\fR
+Glow: bloom blend opacity, 0 to 1. Default 0.55.
+.TP
+.B \-n \fISTRENGTH\fR
+Film grain: luma noise strength. Default 14. Use 0 to disable.
+.TP
+.B \-h
+Show usage help.
+.TP
+.B \-o \fIOUTPUT\fR
+Write output to \fIOUTPUT\fR.
+.TP
+.B \-s \fISATURATION\fR
+Saturation. Default 1.18.
+.TP
+.B \-S \fISIGMA\fR
+Softness: overall blur sigma. Default 0.7. Use 0 to disable.
+.TP
+.B \-v, --version
+Show the plugin name and version.
+.SH AUTHOR
+Written by Rémino Rem: <https://remino.net/>
+.SH SEE ALSO
+.BR vidmod (1)
