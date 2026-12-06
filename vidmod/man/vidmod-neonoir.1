@@ -1,0 +1,40 @@
+.TH VIDMOD-NEONOIR 1 "December 6, 2026" "vidmod 3.2.2"
+.SH NAME
+vidmod-neonoir \- Apply a neon-noir grade: glow, grain, teal shadows, warm highlights
+.SH SYNOPSIS
+.B vidmod neonoir
+[\fB-f\fR \fIFFMPEG-OPTIONS\fR] [\fB-o\fR \fIOUTPUT\fR] \fIINPUT\fR
+.SH DESCRIPTION
+.B vidmod neonoir
+uses ffmpeg to apply a neon-noir grade: teal shadows, warm highlights,
+a strong screen-blended bloom for neon glow, slight chromatic fringe,
+burned edges, and film grain.
+Saturation is kept up so colours stay loud, like an 80s ad shot on good
+stock rather than a worn-out tape.
+.PP
+Video is re-encoded as H.264 at high quality (CRF 16). Audio is copied
+without re-encoding.
+.SH OPTIONS
+.TP
+.TP
+.TP
+.TP
+.B \-f \fIFFMPEG-OPTIONS\fR
+Pass extra ffmpeg options.
+.TP
+.TP
+.TP
+.B \-h
+Show usage help.
+.TP
+.B \-o \fIOUTPUT\fR
+Write output to \fIOUTPUT\fR.
+.TP
+.TP
+.TP
+.B \-v, --version
+Show the plugin name and version.
+.SH AUTHOR
+Written by Rémino Rem: <https://remino.net/>
+.SH SEE ALSO
+.BR vidmod (1)

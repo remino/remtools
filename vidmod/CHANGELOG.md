@@ -15,6 +15,7 @@
 
 ## Unreleased
 
+- Add `neonoir` command to apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
 - Add `make install` and `make uninstall` targets.
 
 ## v3.2.0

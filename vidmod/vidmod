@@ -124,6 +124,7 @@ COMMANDS:
 	mono        Convert audio to mono.
 	mp4         Convert video to MP4.
 	mute        Remove audio.
+	neonoir     Apply a neon-noir grade: glow, grain, teal shadows, warm highlights.
 	newplugin   Create a new vidmod plugin.
 	qt          Make a QuickTime-friendly copy.
 	reverse     Reverse video and audio.

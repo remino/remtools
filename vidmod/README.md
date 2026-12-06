@@ -58,7 +58,7 @@ The bundled legacy command plugins are:
 
 ```text
 169 43 60fps audio butter crop219 crossfade fit1080 hevc loop mono mp4 mute
-qt reverse rotate90 rotate180 rotate270 slowdown stitch twitter
+neonoir qt reverse rotate90 rotate180 rotate270 slowdown stitch twitter
 ```
 
 Each legacy command accepts:
