@@ -2,7 +2,7 @@
 
 <!-- mtoc-start -->
 
-- [Unreleased](#unreleased)
+- [v3.3.0](#v330)
 - [v3.2.0](#v320)
 - [v3.1.0](#v310)
 - [v3.0.0](#v300)
@@ -13,7 +13,7 @@
 
 <!-- mtoc-end -->
 
-## Unreleased
+## v3.3.0
 
 - Add `make install` and `make uninstall` targets.
 
