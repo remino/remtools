@@ -1,6 +1,6 @@
 #!/bin/sh
 # iftttnotify
-# Send notification to IFTTT Webhook using Web request
+# Send notification to an IFTTT-compatible Webhooks endpoint
 
 VERSION='1.0.1'
 
@@ -20,12 +20,14 @@ iftttnotify_main() {
 	event="notify"
 	key=
 	localmail=0
+	use_ifttt=0
 
-	while getopts e:ghk:mrv opt; do
+	while getopts e:ghik:mrv opt; do
 		case $opt in
 		e | k) event="$OPTARG" ;;
 		g) cmd="get_key" ;;
 		h) cmd="help" ;;
+		i) use_ifttt=1 ;;
 		m) localmail=1 ;;
 		r) event="rich_notify" ;;
 		v) cmd="version" ;;
@@ -57,17 +59,24 @@ $scriptname $VERSION
 
 USAGE: $scriptname [<options>] <val1> [<val2> [<val3>]]
 
-Send notification via IFTTT Webhooks with up to three values.
+Send notification to an IFTTT-compatible Webhooks endpoint with up to three values.
 
-The IFTTT Webhooks key must be set in IFTTT_WEBHOOKS_KEY
-or saved in ~/.ifttt-webhooks-key:
+The key must be set in IFTTTNOTIFY_KEY or IFTTT_WEBHOOKS_KEY, or saved in the
+XDG config directory's iftttnotify/key file, /etc/iftttnotify/key, or an
+ifttt-webhooks-key file.
 https://ifttt.com/services/maker_webhooks/settings
+
+Set variables in the XDG config directory's iftttnotify/config file or
+/etc/iftttnotify/config using .env syntax. Supported names are
+IFTTTNOTIFY_ENDPOINT, IFTTTNOTIFY_KEY, and IFTTT_WEBHOOKS_KEY.
+The endpoint template defaults to IFTTT and may use {key} and {event}.
 
 OPTIONS:
 
 	-e event  Set IFTTT trigger event. Defaults to "notify".
 	-g        Print set IFTTT Webhooks key.
 	-h        Show this help screen.
+	-i        Send directly to the default IFTTT Webhooks endpoint.
 	-m        Send a copy of the notification message to the local mail inbox.
 	-r        Set IFTTT trigger event to "rich_notify".
 	-v        Show version.
@@ -123,6 +132,8 @@ _fatal() {
 
 _get_key_from_file() {
 	for file in \
+		"${XDG_CONFIG_HOME:-$HOME/.config}/iftttnotify/key" \
+		/etc/iftttnotify/key \
 		$HOME/.ifttt-webhooks-key \
 		$HOME/.config/ifttt-webhooks-key \
 		/etc/ifttt-webhooks-key; do
@@ -130,6 +141,68 @@ _get_key_from_file() {
 		cat "$file"
 		break
 	done
+}
+
+_load_config() {
+	config_endpoint=
+	config_key=
+	config_webhooks_key=
+	for file in \
+		"${XDG_CONFIG_HOME:-$HOME/.config}/iftttnotify/config" \
+		/etc/iftttnotify/config; do
+		[ -f "$file" ] || continue
+		while IFS= read -r line || [ -n "$line" ]; do
+			line="$(printf '%s' "$line" | sed 's/^[[:space:]]*//')"
+			case $line in
+			'' | \#*) continue ;;
+			export\ *) line=${line#export } ;;
+			esac
+			case $line in *=*) ;; *) continue ;; esac
+			name=${line%%=*}
+			value=${line#*=}
+			case $value in
+			\"*\")
+				value=${value#\"}
+				value=${value%\"}
+				;;
+			\'*\')
+				value=${value#\'}
+				value=${value%\'}
+				;;
+			*) value="$(printf '%s' "$value" | sed 's/[[:space:]]#.*$//; s/[[:space:]]*$//')" ;;
+			esac
+			case $name in
+			IFTTTNOTIFY_ENDPOINT) [ -n "$config_endpoint" ] || config_endpoint=$value ;;
+			IFTTTNOTIFY_KEY) [ -n "$config_key" ] || config_key=$value ;;
+			IFTTT_WEBHOOKS_KEY) [ -n "$config_webhooks_key" ] || config_webhooks_key=$value ;;
+			esac
+		done <"$file"
+	done
+}
+
+_get_config_endpoint() {
+	_load_config
+	_echo "$config_endpoint"
+}
+
+_get_config_key() {
+	_load_config
+	[ -n "$config_key" ] && _echo "$config_key" || _echo "$config_webhooks_key"
+}
+
+_get_endpoint() {
+	endpoint="$IFTTTNOTIFY_ENDPOINT"
+	[ -n "$endpoint" ] || endpoint="$(_get_config_endpoint)"
+	_echo "$endpoint"
+}
+
+_get_key() {
+	_load_config
+	key="$IFTTTNOTIFY_KEY"
+	[ -n "$key" ] || key="$IFTTT_WEBHOOKS_KEY"
+	[ -n "$key" ] || key="$(_get_key_from_file)"
+	[ -n "$key" ] || key="$(_get_config_key)"
+	_echo "$key"
 }
 
 _invalid_cmd() {
@@ -147,8 +220,7 @@ _invalid_opt() {
 }
 
 _load_key() {
-	key="$IFTTT_WEBHOOKS_KEY"
-	[ -z "$key" ] && key="$(_get_key_from_file)"
+	key="$(_get_key)"
 	_require_key || return $?
 }
 
@@ -174,13 +246,21 @@ BODY
 }
 
 _req() {
+	_require curl python3
+	if [ "$use_ifttt" -ne 0 ]; then
+		endpoint='https://maker.ifttt.com/trigger/{event}/with/key/{key}'
+	else
+		endpoint="$(_get_endpoint)"
+		[ -n "$endpoint" ] || endpoint='https://maker.ifttt.com/trigger/{event}/with/key/{key}'
+	fi
+	url="$(python3 -c 'import sys, urllib.parse; endpoint, key, event = sys.argv[1:]; print(endpoint.replace("{key}", urllib.parse.quote(key, safe="")).replace("{event}", urllib.parse.quote(event, safe="")))' "$endpoint" "$key" "$1")"
 	curl -s \
 		-X POST \
 		-H "Content-Type: application/json" \
 		-d "{\"value1\":\"$(_escape "$2")\",\
 			\"value2\":\"$(_escape "$3")\",\
 			\"value3\":\"$(_escape "$4")\"}" \
-		"https://maker.ifttt.com/trigger/$1/with/key/$key"
+		"$url"
 }
 
 _require() {
@@ -201,7 +281,7 @@ _require() {
 _require_key() {
 	[ -n "$key" ] && return
 	_fatal $e_no_key \
-		"Missing key. Please set IFTTT_WEBHOOKS_KEY or save in $HOME/.ifttt-webhooks-key file"
+		"Missing key. Please set IFTTTNOTIFY_KEY or IFTTT_WEBHOOKS_KEY, or save in $HOME/.ifttt-webhooks-key file"
 }
 
 iftttnotify_main "$@"

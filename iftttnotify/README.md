@@ -1,6 +1,6 @@
 # iftttnotify
 
-Send notifications to IFTTT Webhooks from the command line.
+Send notifications to IFTTT-compatible Webhooks endpoints from the command line.
 
 - <https://remino.net/iftttnotify/>
 - [Source code](https://github.com/remino/remtools/tree/main/iftttnotify)
@@ -35,14 +35,35 @@ cd remtools/iftttnotify
 
 Create a Webhooks applet in IFTTT and copy its key from the
 [Webhooks settings page](https://ifttt.com/services/maker_webhooks/settings).
-Set it for one command or save it in `~/.ifttt-webhooks-key`:
+Set the key for one command or save it in `~/.ifttt-webhooks-key`:
 
 ```sh
 export IFTTT_WEBHOOKS_KEY='your-key'
 ```
 
-`iftttnotify` also reads `~/.config/ifttt-webhooks-key` and
-`/etc/ifttt-webhooks-key`, in that order. Keep these files private.
+`IFTTTNOTIFY_KEY` is the generic environment variable for any configured
+endpoint. When both key variables are set, it takes precedence;
+`IFTTT_WEBHOOKS_KEY` remains supported for compatibility.
+
+When neither environment variable is set, `iftttnotify` first reads the key from
+`${XDG_CONFIG_HOME:-~/.config}/iftttnotify/key`, then `/etc/iftttnotify/key`.
+Those separate key files take precedence over a key in the config file. If
+neither exists, it checks `~/.ifttt-webhooks-key`,
+`~/.config/ifttt-webhooks-key`, and `/etc/ifttt-webhooks-key`, in that order.
+Keep these files private.
+
+Put supported environment variables in a `.env`-style config file at
+`${XDG_CONFIG_HOME:-~/.config}/iftttnotify/config`. The system-wide fallback is
+`/etc/iftttnotify/config`. Supported entries are `IFTTTNOTIFY_ENDPOINT`,
+`IFTTTNOTIFY_KEY`, and `IFTTT_WEBHOOKS_KEY`. Process environment variables take
+precedence over values in either config file; the XDG config file takes
+precedence over the system file. The endpoint defaults to IFTTT and supports
+`{key}` and `{event}` placeholders.
+
+```sh
+IFTTTNOTIFY_ENDPOINT='https://corisu.net/notify/{key}/{event}'
+IFTTTNOTIFY_KEY='your-relay-subkey'
+```
 
 ## Usage
 
@@ -57,6 +78,13 @@ Use `-e` to select another event, or `-r` for the `rich_notify` event:
 ```sh
 iftttnotify -e deploy 'Production deployment complete'
 iftttnotify -r 'A rich notification'
+```
+
+Use `-i` to send directly to IFTTT for one invocation, even when a custom
+endpoint is configured:
+
+```sh
+iftttnotify -i 'Send directly to IFTTT'
 ```
 
 Run `man iftttnotify` or `iftttnotify -h` for the full reference.

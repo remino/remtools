@@ -6,10 +6,31 @@ iftttnotify \- send IFTTT Webhooks notifications from the command line
 .RI [ options ] " value1 " [ value2 " [ value3 ]]
 .SH DESCRIPTION
 .B iftttnotify
-sends up to three values to an IFTTT Webhooks event. It reads the Webhooks key
-from
-.B IFTTT_WEBHOOKS_KEY
-or, in order, from
+sends up to three values to an IFTTT-compatible Webhooks endpoint. The endpoint
+defaults to IFTTT and can be set with
+.B IFTTTNOTIFY_ENDPOINT
+or in the .env-style config file
+.IR $XDG_CONFIG_HOME/iftttnotify/config
+(default
+.IR ~/.config/iftttnotify/config ),
+with
+.IR /etc/iftttnotify/config
+as the system fallback. Supported config variables are
+.BR IFTTTNOTIFY_ENDPOINT ,
+.BR IFTTTNOTIFY_KEY ,
+and
+.BR IFTTT_WEBHOOKS_KEY .
+Endpoint templates may contain
+.B {key}
+and
+.BR {event} .
+The key is read from
+.B IFTTTNOTIFY_KEY ,
+.B IFTTT_WEBHOOKS_KEY ,
+the standalone key files, then the config file. Standalone key files are
+checked in order from
+.IR $XDG_CONFIG_HOME/iftttnotify/key ,
+.IR /etc/iftttnotify/key ,
 .IR ~/.ifttt-webhooks-key ,
 .IR ~/.config/ifttt-webhooks-key ,
 or
@@ -26,6 +47,10 @@ Print the configured Webhooks key.
 .B \-h
 Show help.
 .TP
+.B \-i
+Send directly to the default IFTTT Webhooks endpoint, ignoring a configured
+custom endpoint for this invocation.
+.TP
 .B \-m
 Also send a copy of the notification message to the local mail inbox.
 .TP
@@ -39,7 +64,7 @@ Print the version.
 .SH EXIT STATUS
 .TP
 .B 0
-The IFTTT request succeeded.
+The Webhooks request succeeded.
 .TP
 .B 16
 Invalid command-line option or command.
@@ -48,12 +73,13 @@ Invalid command-line option or command.
 A required executable is missing.
 .TP
 .B 18
-No IFTTT Webhooks key was configured.
+No Webhooks key was configured.
 .SH EXAMPLES
 .EX
 IFTTT_WEBHOOKS_KEY=... iftttnotify "Build complete" "main" "success"
 iftttnotify -e deploy "Production deploy complete"
 iftttnotify -r "A richer notification"
+iftttnotify -i "Send directly to IFTTT"
 .EE
 .SH SEE ALSO
 .BR curl (1)
