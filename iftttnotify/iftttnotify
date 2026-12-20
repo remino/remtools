@@ -2,7 +2,7 @@
 # iftttnotify
 # Send notification to an IFTTT-compatible Webhooks endpoint
 
-VERSION='2.0.0'
+VERSION='2.1.0'
 
 iftttnotify_main() {
 	trap _exit INT TERM
