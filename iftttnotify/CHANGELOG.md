@@ -2,11 +2,11 @@
 
 <!-- mtoc-start -->
 
-- [Unreleased](#unreleased)
+- [v2.0.0](#v200)
 
 <!-- mtoc-end -->
 
-## Unreleased
+## v2.0.0
 
 - Read endpoint and key settings from XDG and `/etc` `.env` config files.
 - Add `-i` to send directly to IFTTT when a custom endpoint is configured.
