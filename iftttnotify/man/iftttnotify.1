@@ -35,6 +35,13 @@ checked in order from
 .IR ~/.config/ifttt-webhooks-key ,
 or
 .IR /etc/ifttt-webhooks-key .
+With
+.B \-i ,
+the key in
+.IR $XDG_CONFIG_HOME/iftttnotify/key-ifttt
+or
+.IR /etc/iftttnotify/key-ifttt
+overrides the regular key when present.
 .SH OPTIONS
 .TP
 .BI \-e " event"
@@ -49,7 +56,8 @@ Show help.
 .TP
 .B \-i
 Send directly to the default IFTTT Webhooks endpoint, ignoring a configured
-custom endpoint for this invocation.
+custom endpoint for this invocation. A key in the IFTTT-specific key file
+overrides the regular key.
 .TP
 .B \-m
 Also send a copy of the notification message to the local mail inbox.

@@ -2,9 +2,14 @@
 
 <!-- mtoc-start -->
 
+- [Unreleased](#unreleased)
 - [v2.0.0](#v200)
 
 <!-- mtoc-end -->
+
+## Unreleased
+
+- Allow `-i` to use an IFTTT-specific key file.
 
 ## v2.0.0
 

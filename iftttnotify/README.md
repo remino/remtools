@@ -52,6 +52,11 @@ neither exists, it checks `~/.ifttt-webhooks-key`,
 `~/.config/ifttt-webhooks-key`, and `/etc/ifttt-webhooks-key`, in that order.
 Keep these files private.
 
+For direct IFTTT sends with `-i`, you can save the IFTTT key separately in
+`${XDG_CONFIG_HOME:-~/.config}/iftttnotify/key-ifttt` or
+`/etc/iftttnotify/key-ifttt`. When present, this key overrides the regular key
+for `-i`; the regular key remains in use for configured endpoints.
+
 Put supported environment variables in a `.env`-style config file at
 `${XDG_CONFIG_HOME:-~/.config}/iftttnotify/config`. The system-wide fallback is
 `/etc/iftttnotify/config`. Supported entries are `IFTTTNOTIFY_ENDPOINT`,

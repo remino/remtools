@@ -64,6 +64,7 @@ Send notification to an IFTTT-compatible Webhooks endpoint with up to three valu
 The key must be set in IFTTTNOTIFY_KEY or IFTTT_WEBHOOKS_KEY, or saved in the
 XDG config directory's iftttnotify/key file, /etc/iftttnotify/key, or an
 ifttt-webhooks-key file.
+With -i, iftttnotify/key-ifttt or /etc/iftttnotify/key-ifttt overrides that key.
 https://ifttt.com/services/maker_webhooks/settings
 
 Set variables in the XDG config directory's iftttnotify/config file or
@@ -137,6 +138,16 @@ _get_key_from_file() {
 		$HOME/.ifttt-webhooks-key \
 		$HOME/.config/ifttt-webhooks-key \
 		/etc/ifttt-webhooks-key; do
+		[ -f "$file" ] || continue
+		cat "$file"
+		break
+	done
+}
+
+_get_ifttt_key_from_file() {
+	for file in \
+		"${XDG_CONFIG_HOME:-$HOME/.config}/iftttnotify/key-ifttt" \
+		/etc/iftttnotify/key-ifttt; do
 		[ -f "$file" ] || continue
 		cat "$file"
 		break
@@ -221,6 +232,10 @@ _invalid_opt() {
 
 _load_key() {
 	key="$(_get_key)"
+	if [ "$use_ifttt" -ne 0 ]; then
+		ifttt_key="$(_get_ifttt_key_from_file)"
+		[ -n "$ifttt_key" ] && key="$ifttt_key"
+	fi
 	_require_key || return $?
 }
 

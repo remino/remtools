@@ -3,6 +3,7 @@
 setup() {
 
 	IFTTTNOTIFY="$BATS_TEST_DIRNAME/../iftttnotify"
+	export XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config"
 	MOCK_BIN="$BATS_TEST_TMPDIR/bin"
 	mkdir -p "$MOCK_BIN"
 	cat >"$MOCK_BIN/curl" <<'CURL'
@@ -19,7 +20,7 @@ CURL
 	run "$IFTTTNOTIFY" -v
 
 	[ "$status" -eq 0 ]
-	[ "$output" = 'iftttnotify 1.0.1' ]
+	[ "$output" = 'iftttnotify 2.0.0' ]
 }
 
 @test "shows help without requiring an IFTTT key" {
@@ -112,4 +113,22 @@ CONFIG
 
 	[ "$status" -eq 0 ]
 	grep -F '<https://maker.ifttt.com/trigger/deploy/with/key/key>' "$BATS_TEST_TMPDIR/curl-args"
+}
+
+@test "-i key file overrides the regular key" {
+	mkdir -p "$BATS_TEST_TMPDIR/config/iftttnotify"
+	printf '%s\n' 'ifttt-key' >"$BATS_TEST_TMPDIR/config/iftttnotify/key-ifttt"
+	run env HOME="$BATS_TEST_TMPDIR" XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config" PATH="$TEST_PATH" CURL_ARGS_FILE="$BATS_TEST_TMPDIR/curl-args" IFTTTNOTIFY_KEY='relay-key' "$IFTTTNOTIFY" -i 'hello'
+
+	[ "$status" -eq 0 ]
+	grep -F '<https://maker.ifttt.com/trigger/notify/with/key/ifttt-key>' "$BATS_TEST_TMPDIR/curl-args"
+}
+
+@test "-i can send using only the IFTTT-specific key file" {
+	mkdir -p "$BATS_TEST_TMPDIR/config/iftttnotify"
+	printf '%s\n' 'ifttt-key' >"$BATS_TEST_TMPDIR/config/iftttnotify/key-ifttt"
+	run env -u IFTTTNOTIFY_KEY -u IFTTT_WEBHOOKS_KEY HOME="$BATS_TEST_TMPDIR" XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config" PATH="$TEST_PATH" CURL_ARGS_FILE="$BATS_TEST_TMPDIR/curl-args" "$IFTTTNOTIFY" -i 'hello'
+
+	[ "$status" -eq 0 ]
+	grep -F '<https://maker.ifttt.com/trigger/notify/with/key/ifttt-key>' "$BATS_TEST_TMPDIR/curl-args"
 }
