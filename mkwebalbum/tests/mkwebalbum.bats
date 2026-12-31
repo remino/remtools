@@ -56,6 +56,43 @@ make_stub() {
 	grep -Fx -- 'photo.jpg' "$TEST_ROOT/convert.args"
 }
 
+@test "-a lists children of an input directory named !key" {
+	album="$TEST_ROOT/!key"
+	mkdir -p "$album/subdir"
+	touch "$album/notes.txt" "$album/subdir/inside.txt"
+
+	run "$SCRIPT" -a "$album" "$album/album.html"
+	[ "$status" -eq 0 ]
+	html="$(cat "$album/album.html")"
+	[[ "$html" == *'href="notes.txt"'* ]]
+	[[ "$html" == *'href="subdir/"'* ]]
+	[[ "$html" != *'href="!key/"'* ]]
+}
+
+@test "-a excludes an existing relative output file" {
+	album="$TEST_ROOT/album"
+	mkdir -p "$album"
+	touch "$album/child.txt" "$album/index.html"
+
+	run bash -c 'cd "$1" && "$2" -a . index.html' _ "$album" "$SCRIPT"
+	[ "$status" -eq 0 ]
+	html="$(cat "$album/index.html")"
+	[[ "$html" == *'href="child.txt"'* ]]
+	[[ "$html" != *'href="index.html"'* ]]
+}
+
+@test "-a excludes an existing absolute output file" {
+	album="$TEST_ROOT/album"
+	mkdir -p "$album"
+	touch "$album/child.txt" "$album/index.html"
+
+	run "$SCRIPT" -a "$album" "$album/index.html"
+	[ "$status" -eq 0 ]
+	html="$(cat "$album/index.html")"
+	[[ "$html" == *'href="child.txt"'* ]]
+	[[ "$html" != *'href="index.html"'* ]]
+}
+
 @test "fails for a missing input directory" {
 	run "$SCRIPT" /missing/album
 	[ "$status" -eq 17 ]

@@ -9,6 +9,7 @@
 
 ## Unreleased
 
+- Fix `-a` listing the input directory and an existing output file.
 - Add `make install` and `make uninstall` targets.
 
 ## v1.4.0

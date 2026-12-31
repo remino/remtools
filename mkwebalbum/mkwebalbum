@@ -91,6 +91,7 @@ mkwebalbum_generate() {
 	output_file="$2"
 	[ -z "$output_file" ] && output_file="index.html"
 	[ "$output_file" = "-" ] && output_file="/dev/stdout"
+	output_path="$(readlink -f "$output_file")"
 
 	[ -z "$html_title" ] && html_title="$(basename "$(readlink -f "$input_dir")")"
 
@@ -102,7 +103,7 @@ mkwebalbum_generate() {
 		entry="$(basename "$filepath")"
 
 		echo "$entry" | grep -q "$exclude" && continue
-		[ "$entry" = "$output_file" ] && continue
+		[ "$(readlink -f "$filepath")" = "$output_path" ] && continue
 
 		[ -d "$filepath" ] && entry="$entry/"
 
@@ -428,7 +429,7 @@ _is_image_file() {
 
 _list_files() {
 	dir="$1"
-	find "$dir" -maxdepth 1 -type d | sort
+	find "$dir" -maxdepth 1 -type d ! -path "$dir" | sort
 	find "$dir" -maxdepth 1 \! -type d | sort
 }
 
