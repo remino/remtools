@@ -88,7 +88,7 @@ if [ "$1" = identify ]; then
 fi
 
 if [ -n "$last" ]; then
-	: > "${last#PNG8:}"
+	: > "${last#*:}"
 fi
 TOOL
 	chmod a+x "$FAKE_BIN/magick"

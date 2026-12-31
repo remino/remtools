@@ -53,7 +53,7 @@ load helpers
 	[ -f "$output" ]
 	[ "$(cat "$TOOL_LOG")" = "magick <identify> <-format> <%w %h> <$wide>
 magick <identify> <-format> <%w %h> <$tall>
-magick <(> <$wide> <-auto-orient> <-resize> <300x>> <)> <(> <$tall> <-auto-orient> <-resize> <300x>> <)> <-append> <$OUTPUT_DIR/wide-collage.png>" ]
+magick <(> <$wide> <-auto-orient> <-resize> <300x>> <)> <(> <$tall> <-auto-orient> <-resize> <300x>> <)> <-append> <png:$OUTPUT_DIR/wide-collage.png>" ]
 }
 
 @test "collage stitches horizontally with explicit output" {
@@ -71,7 +71,112 @@ magick <(> <$wide> <-auto-orient> <-resize> <300x>> <)> <(> <$tall> <-auto-orien
 	[ -f "$output_file" ]
 	[ "$(cat "$TOOL_LOG")" = "magick <identify> <-format> <%w %h> <$wide>
 magick <identify> <-format> <%w %h> <$tall>
-magick <(> <$wide> <-auto-orient> <-resize> <x200>> <)> <(> <$tall> <-auto-orient> <-resize> <x200>> <)> <+append> <$output_file>" ]
+magick <(> <$wide> <-auto-orient> <-resize> <x200>> <)> <(> <$tall> <-auto-orient> <-resize> <x200>> <)> <+append> <webp:$output_file>" ]
+}
+
+@test "collage format option takes precedence over output extension" {
+	local wide="$OUTPUT_DIR/wide.png"
+	local tall="$OUTPUT_DIR/tall.png"
+	local output_file="$OUTPUT_DIR/joined.webp"
+
+	_make_fake_magick_with_identify
+	touch "$wide" "$tall"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage -f png -o "$output_file" "$wide" "$tall"
+
+	[ "$status" -eq 0 ]
+	[ "$output" = "$output_file" ]
+	[ -f "$output_file" ]
+	[[ "$(cat "$TOOL_LOG")" == *"<-append> <png:$output_file>" ]]
+}
+
+@test "collage infers format from output extension" {
+	local wide="$OUTPUT_DIR/wide.png"
+	local tall="$OUTPUT_DIR/tall.png"
+	local output_file="$OUTPUT_DIR/joined.webp"
+
+	_make_fake_magick_with_identify
+	touch "$wide" "$tall"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage -o "$output_file" "$wide" "$tall"
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$TOOL_LOG")" == *"<-append> <webp:$output_file>" ]]
+}
+
+@test "collage infers format from first input when output is generated" {
+	local first="$OUTPUT_DIR/first.webp"
+	local second="$OUTPUT_DIR/second.png"
+
+	_make_fake_magick_with_identify
+	touch "$first" "$second"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage "$first" "$second"
+
+	[ "$status" -eq 0 ]
+	[ "$output" = "$OUTPUT_DIR/first-collage.webp" ]
+	[[ "$(cat "$TOOL_LOG")" == *"<-append> <webp:$OUTPUT_DIR/first-collage.webp>" ]]
+}
+
+@test "collage preserves explicit input order" {
+	local first="$OUTPUT_DIR/first.png"
+	local second="$OUTPUT_DIR/second.png"
+	local output_file="$OUTPUT_DIR/ordered.png"
+	local tool_log
+
+	_make_fake_magick_with_identify
+	touch "$first" "$second"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage -o "$output_file" "$second" "$first"
+	tool_log="$(cat "$TOOL_LOG")"
+
+	[ "$status" -eq 0 ]
+	[[ "$tool_log" == *"<$second>"*"<$first>"* ]]
+}
+
+@test "collage uses first directory name for inferred direction" {
+	local input_dir="$OUTPUT_DIR/photos.vertical"
+	local other_dir="$OUTPUT_DIR/other"
+	local first="$input_dir/a.png"
+	local second="$other_dir/b.png"
+
+	_make_fake_magick_with_identify
+	mkdir -p "$input_dir" "$other_dir"
+	touch "$first" "$second"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage "$input_dir" "$other_dir"
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$TOOL_LOG")" == *"<-append> <png:$OUTPUT_DIR/photos-collage.png>" ]]
+}
+
+@test "collage treats horizontal directory suffix as horizontal" {
+	local input_dir="$OUTPUT_DIR/photos.horizontal"
+	local first="$input_dir/a.png"
+
+	_make_fake_magick_with_identify
+	mkdir -p "$input_dir"
+	touch "$first"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage "$input_dir"
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$TOOL_LOG")" == *"<+append> <png:$OUTPUT_DIR/photos-collage.png>" ]]
+}
+
+@test "collage direction flags override directory name" {
+	local input_dir="$OUTPUT_DIR/photos.vertical"
+	local first="$input_dir/a.png"
+	local output_file="$OUTPUT_DIR/horizontal.png"
+
+	_make_fake_magick_with_identify
+	mkdir -p "$input_dir"
+	touch "$first"
+
+	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage -H -o "$output_file" "$input_dir"
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$TOOL_LOG")" == *"<+append> <png:$output_file>" ]]
 }
 
 @test "collage expands input directories recursively" {
@@ -87,7 +192,7 @@ magick <(> <$wide> <-auto-orient> <-resize> <x200>> <)> <(> <$tall> <-auto-orien
 	run env PATH="$FAKE_BIN:$PATH" IMGMOD_TOOL_LOG="$TOOL_LOG" "$BATS_TEST_DIRNAME/../imgmod" collage "$input_dir"
 
 	[ "$status" -eq 0 ]
-	[ "$output" = "$OUTPUT_DIR/images/nested/wide-collage.png" ]
+	[ "$output" = "$OUTPUT_DIR/images-collage.png" ]
 	[ -f "$output" ]
 	[[ "$(cat "$TOOL_LOG")" == *"magick <(> <$wide>"* ]]
 	[[ "$(cat "$TOOL_LOG")" == *"<)> <(> <$tall>"* ]]

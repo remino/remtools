@@ -13,15 +13,24 @@ IMGMOD_LIB="${IMGMOD_LIB:-$(dirname "$SCRIPT_DIR")/lib/imgmod.sh}"
 
 collage_start() {
 	local direction=vertical
+	local direction_set=0
+	local format=
 	local output=
 	local opt
 
 	OPTIND=1
-	while getopts Ho:Vh opt; do
+	while getopts f:Ho:Vh opt; do
 		case $opt in
-			H) direction=horizontal ;;
+			f) format="$OPTARG" ;;
+			H)
+				direction=horizontal
+				direction_set=1
+				;;
 			o) output="$OPTARG" ;;
-			V) direction=vertical ;;
+			V)
+				direction=vertical
+				direction_set=1
+				;;
 			h)
 				collage_help
 				return
@@ -38,8 +47,21 @@ collage_start() {
 	collage_collect_inputs "$@"
 	[ "${#COLLAGE_INPUTS[@]}" -lt 1 ] && _fatal $E_NO_FILE "No input image files found."
 
+	if [ "$direction_set" -eq 0 ]; then
+		direction="$(collage_directory_direction "$@")"
+	fi
+
+	if [ -z "$format" ]; then
+		if [ -n "$output" ]; then
+			format="$(_imgmod_output_format "$output")"
+		else
+			format="$(_imgmod_output_format "${COLLAGE_INPUTS[0]}")"
+		fi
+	fi
+	_imgmod_validate_format "$format"
+
 	if [ -z "$output" ]; then
-		output="$(collage_output_path "${COLLAGE_INPUTS[0]}")"
+		output="$(collage_output_path "${COLLAGE_INPUTS[0]}" "$format" "$@")"
 	fi
 
 	imgmod_prepare_output "$output"
@@ -47,9 +69,9 @@ collage_start() {
 	_require magick
 
 	if [ "$direction" = horizontal ]; then
-		collage_horizontal "$output" "${COLLAGE_INPUTS[@]}"
+		collage_horizontal "$output" "$format" "${COLLAGE_INPUTS[@]}"
 	else
-		collage_vertical "$output" "${COLLAGE_INPUTS[@]}"
+		collage_vertical "$output" "$format" "${COLLAGE_INPUTS[@]}"
 	fi
 
 	imgmod_output "$output"
@@ -59,20 +81,30 @@ collage_help() {
 	cat << USAGE
 $USAGE_NAME $VERSION
 
-USAGE: $USAGE_NAME [-H|-V] [-o <output>] <input> [<input> ...]
+USAGE: $USAGE_NAME [-H|-V] [-f <format>] [-o <output>] <input> [<input> ...]
 
 Stitch multiple images together without padding.
 
-Inputs can be image files or directories. Directories are searched recursively.
-Horizontal collages scale images down to the smallest input height. Vertical
-collages scale images down to the smallest input width.
+Inputs can be image files or directories. Directories are searched recursively
+in sorted order. Explicit file arguments keep their order. Horizontal collages
+scale images down to the smallest input height. Vertical collages scale images
+down to the smallest input width.
 
-When output is omitted, the output path is generated next to the first input
-file with a -collage suffix.
+When output is omitted and a directory is provided, the output is generated
+next to the first directory using its name with a -collage suffix. Orientation
+suffixes are removed from that name. With file-only inputs, output is generated
+next to the first file. An explicit format takes precedence over the output
+extension. Otherwise, the format defaults to the output extension, or the first
+discovered input extension when output is omitted.
+
+Without -H or -V, the first directory input sets the direction: names ending
+in .vertical are vertical; names ending in .horizontal or other directory
+names are horizontal. With no directory input, vertical is the default.
 
 OPTIONS:
 
 	-H        Stitch images horizontally.
+	-f        Output image format.
 	-o        Output image file.
 	-V        Stitch images vertically. This is the default.
 	-h        Show this help screen.
@@ -102,13 +134,31 @@ collage_collect_inputs() {
 	done
 }
 
+collage_directory_direction() {
+	local input
+	local directory_name
+
+	for input in "$@"; do
+		[ -d "$input" ] || continue
+		directory_name="$(basename "$input")"
+		case "$directory_name" in
+			*.vertical) _echo vertical ;;
+			*) _echo horizontal ;;
+		esac
+		return
+	done
+
+	_echo vertical
+}
+
 collage_horizontal() {
 	local output=$1
+	local format=$2
 	local min_height
 	local -a args=()
 	local input
 
-	shift
+	shift 2
 
 	min_height="$(collage_min_dimension height "$@")"
 
@@ -116,16 +166,17 @@ collage_horizontal() {
 		args+=("(" "$input" "-auto-orient" "-resize" "x$min_height>" ")")
 	done
 
-	magick "${args[@]}" +append "$output"
+	magick "${args[@]}" +append "$format:$output"
 }
 
 collage_vertical() {
 	local output=$1
+	local format=$2
 	local min_width
 	local -a args=()
 	local input
 
-	shift
+	shift 2
 
 	min_width="$(collage_min_dimension width "$@")"
 
@@ -133,7 +184,7 @@ collage_vertical() {
 		args+=("(" "$input" "-auto-orient" "-resize" "${min_width}x>" ")")
 	done
 
-	magick "${args[@]}" -append "$output"
+	magick "${args[@]}" -append "$format:$output"
 }
 
 collage_min_dimension() {
@@ -165,19 +216,36 @@ collage_min_dimension() {
 
 collage_output_path() {
 	local input=$1
+	local format=$2
+	local directory
 	local input_dir
 	local input_name
 	local input_stem
 	local input_ext
 
+	shift 2
+	for directory in "$@"; do
+		[ -d "$directory" ] || continue
+		input_dir="$(dirname "$directory")"
+		input_stem="$(basename "$directory")"
+		input_stem="${input_stem%.vertical}"
+		input_stem="${input_stem%.horizontal}"
+		[ -n "$input_stem" ] || input_stem=collage
+		if [ "$input_dir" = . ]; then
+			_echo "$input_stem-collage.$format"
+		else
+			_echo "$input_dir/$input_stem-collage.$format"
+		fi
+		return
+	done
+
 	input_dir="$(dirname "$input")"
 	input_name="$(basename "$input")"
 	input_stem="${input_name%.*}"
-	input_ext="${input_name##*.}"
+	input_ext="$format"
 
 	if [ "$input_stem" = "$input_name" ] || [ -z "$input_stem" ]; then
 		input_stem="$input_name"
-		input_ext="png"
 	fi
 
 	if [ "$input_dir" = . ]; then

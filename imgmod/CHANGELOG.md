@@ -15,6 +15,8 @@
 
 ## Unreleased
 
+- Add output format selection, directory orientation hints, and adjacent output
+  paths for `collage`.
 - Add `make install` and `make uninstall` targets.
 
 ## v2.2.0

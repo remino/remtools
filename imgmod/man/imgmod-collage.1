@@ -3,21 +3,36 @@
 imgmod-collage \- Stitch multiple images together
 .SH SYNOPSIS
 .B imgmod collage
-[\fB-H\fR|\fB-V\fR] [\fB-o\fR \fIOUTPUT\fR] \fIINPUT\fR [\fIINPUT ...\fR]
+[\fB-H\fR|\fB-V\fR] [\fB-f\fR \fIFORMAT\fR] [\fB-o\fR \fIOUTPUT\fR] \fIINPUT\fR [\fIINPUT ...\fR]
 .SH DESCRIPTION
 .B imgmod collage
 uses ImageMagick to stitch multiple images together without padding.
 
-Inputs can be image files or directories. Directories are searched recursively,
-and discovered files are processed in sorted order within each directory.
+Inputs can be image files or directories. Directories are searched recursively
+in sorted order. Explicit file arguments keep their order. All discovered images
+are combined into one collage.
 
 Vertical collages scale images down to the smallest input width before
 stitching. Horizontal collages scale images down to the smallest input height
 before stitching.
 
-When \fIOUTPUT\fR is omitted, the output path is generated from the first input
-file as \fISTEM\fB-collage.\fIEXT\fR.
+When \fIOUTPUT\fR is omitted and a directory is provided, the output is
+generated next to the first directory using its name with a
+\fB-collage\fR suffix. Orientation suffixes are removed from that name. With
+file-only inputs, the output is generated next to the first file. An explicit
+format takes precedence over the output extension. Otherwise, the format
+defaults to the output extension, or the first discovered input extension when
+output is omitted.
+
+Without \fB-H\fR or \fB-V\fR, the first directory input sets the direction:
+directory names ending in \fB.vertical\fR are vertical; names ending in
+\fB.horizontal\fR or other directory names are horizontal. With no directory
+input, vertical is the default.
 .SH OPTIONS
+.TP
+.B \-f \fIFORMAT\fR
+Set output image format. Defaults to the output extension, or the first input
+extension when output is omitted.
 .TP
 .B \-H
 Stitch images horizontally.
@@ -26,7 +41,7 @@ Stitch images horizontally.
 Write the collage to \fIOUTPUT\fR.
 .TP
 .B \-V
-Stitch images vertically. This is the default.
+Stitch images vertically.
 .TP
 .B \-h
 Show usage help.
@@ -50,6 +65,11 @@ Create a vertical collage:
 Create a horizontal collage from a directory:
 .nf
 .B imgmod collage -H -o joined.png images/
+.fi
+.TP
+Create a WebP collage from a directory named \fIphotos.vertical\fR:
+.nf
+.B imgmod collage -f webp photos.vertical
 .fi
 .SH SEE ALSO
 .BR imgmod (1)

@@ -165,13 +165,21 @@ imgmod collage input-a.png input-b.png
 imgmod collage -H -o output.png images/
 ```
 
-Use `-V` for vertical collages, which is the default. Vertical collages scale
-images down to the smallest input width before stitching. Use `-H` for
-horizontal collages, which scale images down to the smallest input height.
+Use `-V` for vertical collages and `-H` for horizontal collages. Without either
+flag, the first directory input sets the direction: a directory ending in
+`.vertical` is vertical, and a directory ending in `.horizontal` or any other
+name is horizontal. With only file inputs, vertical is the default. Vertical
+collages scale images down to the smallest input width; horizontal collages
+scale images down to the smallest input height.
 
-Inputs can be files or directories. Directories are searched recursively. When
-`-o` is omitted, the output path is generated from the first discovered input
-file with a `-collage` suffix.
+Inputs can be files or directories. Directories are searched recursively in
+sorted order, while explicit file arguments keep their order. All discovered
+images go into one collage. Use `-f` to select the output format; it takes
+precedence over the `-o` extension. Otherwise, the format defaults to the `-o`
+extension, or the first discovered input’s extension when `-o` is omitted.
+Without `-o`, output is generated next to the first directory input using its
+name with a `-collage` suffix; orientation suffixes are removed. For file-only
+inputs, output is generated next to the first file.
 
 ### Optim
 
