@@ -2,7 +2,7 @@
 
 <!-- mtoc-start -->
 
-- [Unreleased](#unreleased)
+- [v2.3.0](#v230)
 - [v2.2.0](#v220)
 - [v2.1.0](#v210)
 - [v2.0.0](#v200)
@@ -13,7 +13,7 @@
 
 <!-- mtoc-end -->
 
-## Unreleased
+## v2.3.0
 
 - Add output format selection, directory orientation hints, and adjacent output
   paths for `collage`.
